@@ -25,12 +25,23 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser()
 
+  // Public routes that don't require authentication
+  const publicRoutes = ['/', '/login', '/register', '/join']
+  const publicApiRoutes = ['/api/join/validate', '/api/join/accept']
+
+  const isPublicRoute = publicRoutes.some(route =>
+    request.nextUrl.pathname === route ||
+    request.nextUrl.pathname.startsWith(route + '/')
+  )
+  const isPublicApi = publicApiRoutes.some(route =>
+    request.nextUrl.pathname.startsWith(route)
+  )
+
   // Protect app routes
   if (
     !user &&
-    !request.nextUrl.pathname.startsWith('/login') &&
-    !request.nextUrl.pathname.startsWith('/register') &&
-    request.nextUrl.pathname !== '/'
+    !isPublicRoute &&
+    !isPublicApi
   ) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
